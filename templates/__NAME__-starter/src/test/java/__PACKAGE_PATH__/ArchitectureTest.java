@@ -19,15 +19,17 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule controller_should_not_access_mapper =
-            noClasses().that().resideInAPackage("..demo.controller..")
-                    .should().dependOnClassesThat().resideInAPackage("..demo.mapper..");
+            noClasses().that().resideInAPackage("..controller..")
+                    .should().dependOnClassesThat().resideInAPackage("..mapper..");
 
     @ArchTest
     static final ArchRule api_should_not_depend_on_impl =
-            noClasses().that().resideInAPackage("..demo.api..")
+            noClasses().that().resideInAPackage("..api..")
                     .should().dependOnClassesThat()
-                    .resideInAnyPackage("..demo.controller..", "..demo.service..", "..demo.mapper..", "..demo.domain..");
+                    .resideInAnyPackage("..controller..", "..service..", "..mapper..", "..domain..");
 
+    // 注意：framework 不得依赖任何业务模块。新增业务域时把它的根包加进这里，
+    // 或用 residingInAPackage("..framework..").should().onlyDependOnClassesThat() 的允许清单写死边界。
     @ArchTest
     static final ArchRule framework_should_not_depend_on_business =
             noClasses().that().resideInAPackage("..framework..")
@@ -37,10 +39,10 @@ class ArchitectureTest {
     static final ArchRule layered_dependencies =
             layeredArchitecture()
                     .consideringAllDependencies()
-                    .layer("Controller").definedBy("..demo.controller..")
-                    .layer("Service").definedBy("..demo.service..")
-                    .layer("Domain").definedBy("..demo.domain..")
-                    .layer("Infra").definedBy("..demo.mapper..")
+                    .layer("Controller").definedBy("..controller..")
+                    .layer("Service").definedBy("..service..")
+                    .layer("Domain").definedBy("..domain..")
+                    .layer("Infra").definedBy("..mapper..")
                     .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
                     .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller")
                     .whereLayer("Infra").mayOnlyBeAccessedByLayers("Service");

@@ -18,3 +18,8 @@ spring:
   h2:
     console:
       enabled: false
+
+security:
+  # demo 专用：打开内置演示账号（admin/admin123）。其它 profile 保持关闭。
+  demo:
+    enabled: true

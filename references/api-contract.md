@@ -100,11 +100,18 @@ public record PageQuery(int page, int size, String sortBy, String sortOrder) {
 
 ```java
 // 幂等注解 + Redis
-@Idempotent(key = "#req.orderNo", ttl = 600)
+// key 必须带用户维度：只按业务号做 key，两个用户同号会互相顶掉，还会串数据。
+@Idempotent(key = "#req.userId + ':' + #req.requestId", ttl = 600)
 public void createOrder(CreateOrderCmd req) { ... }
 ```
 
-**判据**：用同一个请求体连续发两次，数据库只多一条，第二次返回与第一次一致的结果（不是报错）。
+**判据**：同一 `(userId, requestId)` 连续发两次，数据库只多一条，第二次返回与第一次**完全一致的结果**（不是报错，也不是空响应）。
+
+**实现要点**（三条缺一条，上面的判据就落不了地）：
+
+1. value 存 `PROCESSING` / `DONE + 首次响应`，第二次命中 `DONE` 时直接回放响应；
+2. 首次业务**失败必须删除 key**，否则 10 分钟内的正常重试全被拒；
+3. 数据库唯一索引兜底 —— Redis 挂掉时仍然幂等。
 
 ---
 

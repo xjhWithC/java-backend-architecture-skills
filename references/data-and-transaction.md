@@ -29,10 +29,25 @@ public class OrderServiceImpl implements OrderService {
         Order order = Order.create(cmd);        // 领域校验（无 IO）
         orderMapper.insert(order);              // 写库
         stockService.deduct(order);             // 同库同事务（跨服务则不行）
-        eventPublisher.publish(new OrderCreated(order)); // 事务内发事件，事务后投递
+        // 事务内只"发布事件"，不在这里做任何外部副作用。
+        eventPublisher.publishEvent(new OrderCreated(order));
+    }
+}
+
+// 关键：只有 @TransactionalEventListener(AFTER_COMMIT) 才叫"事务后投递"。
+// 普通 @EventListener 是同步跑在同一个事务/线程里 —— 事务回滚时下游已经消费了。
+@Component
+class OrderCreatedListener {
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void onCreated(OrderCreated event) {
+        // 这里才调用 MQ / 外部 HTTP / 发通知
     }
 }
 ```
+
+> **要"落库 + 发消息"原子**：在同一事务里写一张 outbox 表，提交后由轮询或 CDC 投递。
+> 不要指望 `publish` 本身有事务语义 —— 它没有。
 
 ---
 

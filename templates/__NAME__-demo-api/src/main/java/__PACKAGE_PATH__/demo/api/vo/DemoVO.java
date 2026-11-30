@@ -1,5 +1,6 @@
 package __PACKAGE__.demo.api.vo;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDateTime;
 
 /**
@@ -10,6 +11,6 @@ public record DemoVO(
         String name,
         String description,
         Integer status,
-        LocalDateTime createTime,
-        LocalDateTime updateTime) {
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime createTime,
+        @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime updateTime) {
 }

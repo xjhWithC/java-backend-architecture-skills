@@ -157,12 +157,12 @@ project/
 | 门禁 | 命令 | 判据 |
 |---|---|---|
 | G1 编译 | `mvn -q -DskipTests compile` | 0 error |
-| G2 单测 | `mvn test` | 全绿；应用层覆盖 ≥60% |
-| G3 架构 | ArchUnit 测试 | 无反向依赖、无跨域 service import |
-| G4 SQL | `mvn sql:check` 或 CI 脚本 | 无 `select *`；每个查询有 `deleted` |
+| G2 单测 | `mvn test` | 全绿。覆盖率阈值 **未接入**（模板无 JaCoCo）：要机器判就先加 `jacoco-maven-plugin` 的 `check` 并限定 `..service..`/`..domain..` 包，否则这一行只能是人工项 |
+| G3 架构 | ArchUnit 测试 | 无反向依赖、无跨域 service import（规则按 `..controller..`/`..service..`/`..mapper..`/`..api..` 通配，新增域自动纳入；`framework → 业务` 那条仍需手工加域） |
+| G4 SQL | `node scripts/gates/check_sql.mjs`（生成工程内） | 无 `select *`；每个查询有 `deleted`。**已知局限**：只扫 `@Select` 注解，XML mapper 的 `<select>` 仅查 `select *`，且 `deleted` 用子串匹配 |
 | G5 依赖 | `mvn dependency:tree` + OWASP check | 无已知高危 CVE |
 | G6 烟测 | `mvn spring-boot:run` + `/actuator/health` | UP，且启动日志无 error |
-| G7 契约 | 启动后抓 `/v3/api-docs` | 与前端 `types.ts` 差异为 0 |
+| G7 契约 | 需先把 springdoc 纳入模板（当前 `DEPENDENCIES.md` 默认不引），抓 `/v3/api-docs` 后与前端 `types.ts` 比对 | **未接入**：模板无 springdoc、白名单不含 `/v3/api-docs`、包内也没有前端 `types.ts` 基线。在接上之前它只能是人工项，不要当成已通过的机器判据 |
 
 > 生成工程自带 `scripts/gates/{check_structure,check_sql,check_all,selftest}.mjs`：静态门禁可一键跑，`selftest` 用违规 fixture 证明门禁会红。Maven 层门禁（G1/G2/G3/G6）用 `mvnw` 执行，命令见 `RUNBOOK.md`。
 

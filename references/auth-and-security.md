@@ -128,6 +128,21 @@ public <T> QueryWrapper scoped(QueryWrapper w, Long userId) {
 
 **判据**：用 A 部门账号，把 B 部门的数据 id 直接拼进 URL，应当 403 或 404（不能是"查到了"）。
 
+### 强制入口（不做这一步，上面这条判据 100% 会漏）
+
+`scoped()` 只是约定，靠人每次记得调。要把它变成约束，二选一：
+
+1. **MyBatis `Interceptor`（推荐）**：业务查询标 `@DataScope(table = "demo")`，拦截器在 `StatementHandler` 前改写 SQL；
+   **未标注 `@DataScope` 的业务 Mapper 方法直接抛异常**（默认拒绝，而不是默认放行）。
+2. **ArchUnit 兜底**：禁止 service 直接调 `selectById` / `selectList` / `@Select`，
+   只允许走 `XxxRepository.scopedPage(...)` 这类唯一入口。
+
+**缓存也必须带范围**：`CacheKeys.demo(id)` 这种不含 user/dept 的 key 会跨用户串数据，
+key 必须并入 scope（如 `demo:{tenant}:{dept}:{id}`），否则缓存命中路径会绕过所有 wrapper。
+
+**验收要写成集成测试**：`A 账号 + B 的 id` 断言 403/404，而不是靠 code review 看有没有调 `scoped`。
+
+
 ---
 
 ## 7. 越权四型

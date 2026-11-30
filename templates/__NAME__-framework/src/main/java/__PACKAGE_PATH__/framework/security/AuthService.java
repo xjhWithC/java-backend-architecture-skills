@@ -17,6 +17,7 @@ import java.util.List;
  * 认证服务。
  *
  * <p>骨架内置一个 demo 账号（admin/admin123，BCrypt 校验），用于让安全链路开箱可跑；
+ * **该账号只在 demo profile 生效**（`security.demo.enabled`），其它 profile 调用登录一律 401。
  * 接入真实用户体系时把 {@link #login} 换成查库 + 失败计数 + 锁定策略，其余链路（JWT 签发、
  * 方法级权限、{@link UserContext}）不需要改。
  *
@@ -45,6 +46,10 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
+        if (!securityProperties.getDemo().isEnabled()) {
+            // 只有 demo profile 会打开演示账号；其它 profile 一律拒绝，避免公开后门。
+            throw new BusinessException(ErrorCode.UNAUTHORIZED, "演示账号未启用");
+        }
         String username = request.username() == null ? "" : request.username().trim();
         String password = request.password() == null ? "" : request.password();
         boolean matched = securityProperties.getDemo().getUsername().equals(username)
