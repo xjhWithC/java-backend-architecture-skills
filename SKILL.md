@@ -157,7 +157,7 @@ project/
 | 门禁 | 命令 | 判据 |
 |---|---|---|
 | G1 编译 | `mvn -q -DskipTests compile` | 0 error |
-| G2 单测 | `mvn test` | 全绿。覆盖率阈值 **未接入**（模板无 JaCoCo）：要机器判就先加 `jacoco-maven-plugin` 的 `check` 并限定 `..service..`/`..domain..` 包，否则这一行只能是人工项 |
+| G2 单测 | `mvn test`；覆盖率走 `mvn -Pcoverage verify`（可选） | 全绿；覆盖率只统计 `service`/`domain` 两层，LINE ≥60%（阈值在 `pom.xml` 的 `coverage` profile 里）。**默认 `mvn test` 不跑覆盖率**——新工程测试少，一上来卡阈值只会逼人删门禁 |
 | G3 架构 | ArchUnit 测试 | 无反向依赖、无跨域 service import（规则按 `..controller..`/`..service..`/`..mapper..`/`..api..` 通配，新增域自动纳入；`framework → 业务` 那条仍需手工加域） |
 | G4 SQL | `node scripts/gates/check_sql.mjs`（生成工程内） | 无 `select *`；`@Select` **与 XML mapper 的 `<select>`** 都必须带 `deleted` 的**比较谓词**（`deleted = 0` / `in`），只投影 `deleted` 列不算；确需查已删除时写 `no-deleted: 原因` 豁免注释 |
 | G5 依赖 | `mvn dependency:tree` + OWASP check | 无已知高危 CVE |
