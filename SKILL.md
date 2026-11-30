@@ -162,7 +162,7 @@ project/
 | G4 SQL | `node scripts/gates/check_sql.mjs`（生成工程内） | 无 `select *`；`@Select` **与 XML mapper 的 `<select>`** 都必须带 `deleted` 的**比较谓词**（`deleted = 0` / `in`），只投影 `deleted` 列不算；确需查已删除时写 `no-deleted: 原因` 豁免注释 |
 | G5 依赖 | `mvn dependency:tree` + OWASP check | 无已知高危 CVE |
 | G6 烟测 | `mvn spring-boot:run` + `/actuator/health` | UP，且启动日志无 error |
-| G7 契约 | 需先把 springdoc 纳入模板（当前 `DEPENDENCIES.md` 默认不引），抓 `/v3/api-docs` 后与前端 `types.ts` 比对 | **未接入**：模板无 springdoc、白名单不含 `/v3/api-docs`、包内也没有前端 `types.ts` 基线。在接上之前它只能是人工项，不要当成已通过的机器判据 |
+| G7 契约 | 需先把 springdoc 纳入模板（`DEPENDENCIES.md §4.2` 有坐标），把 `/v3/api-docs/**` 加进 `SecurityConfig` 白名单，再用 `openapi-diff` 或 `openapi-typescript` 生成物比对 | **未接入**：模板无 springdoc、白名单不含 `/v3/api-docs`、包内也没有前端 `types.ts` 基线。在接上之前它是人工项，别当成已通过的机器判据 |
 
 > 生成工程自带 `scripts/gates/{check_structure,check_sql,check_all,selftest}.mjs`：静态门禁可一键跑，`selftest` 用违规 fixture 证明门禁会红。Maven 层门禁（G1/G2/G3/G6）用 `mvnw` 执行，命令见 `RUNBOOK.md`。
 
