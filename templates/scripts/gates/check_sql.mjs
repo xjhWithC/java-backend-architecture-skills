@@ -8,7 +8,10 @@
 //
 // 判据（对应 SKILL.md R8/R9）：
 //   SQL1 禁止 `select *`（含 Java 注解 SQL 与 .sql/.xml 文件）
-//   SQL2 Mapper 的 @Select 语句必须带 `deleted`（逻辑删除查询必带条件）
+//   SQL2 查询必须带 `deleted` 的**比较谓词**（`deleted = 0` / `in (...)`），
+//        覆盖两处来源：Mapper 的 @Select 注解、XML mapper 的 <select> 块。
+//        `select deleted from t`（只是投影）与 `deleted_at > ?`（另一个字段）都不算通过。
+//        确实要查已删除行时写豁免注释：`/* no-deleted: 原因 */`（XML 里用 <!-- ... -->）。
 //
 // 为什么注解 SQL 要单扫：MyBatis-Flex 的 BaseMapper 全字段查询也属于 R8，
 // 这里先覆盖"写出来的 SQL"，门禁不假装能判一切（见技能 CHECKLIST 人工项）。
@@ -108,7 +111,15 @@ for (const file of [...sqlFiles, ...xmlFiles]) {
   }
 }
 
-// ── SQL1/SQL2：Mapper @Select 语句逐条扫描 ─────────────────────────────────
+// ── SQL2 判定口径 ─────────────────────────────────────────────────────────
+// 必须是 deleted 的**比较/IN 谓词**，不是裸词：
+//   `select deleted from t`（投影）与 `deleted_at > ?`（另一个字段）都不算通过。
+const DELETED_PREDICATE = /\bdeleted\b\s*(?:=|<>|!=|>|<|\bin\b|\bis\b)/i;
+// 确实要查已删除行（回收站/审计）时，在 SQL 里写豁免注释并说明原因：
+//   /* no-deleted: 回收站需要列出已删除记录 */
+const DELETED_WAIVER = /no-deleted\s*:/i;
+
+// ── SQL1/SQL2：Mapper @Select 注解逐条扫描 ────────────────────────────────
 const SELECT_ANNOTATION = /@Select\s*\(/;
 for (const file of javaFiles) {
   const source = readFileSync(file, 'utf8');
@@ -120,14 +131,35 @@ for (const file of javaFiles) {
     if (/\bselect\s+\*/.test(sqlLower)) {
       violations.push(`SQL1 ${toRel(file)}:${line} @Select 出现 select *（R8：禁止全字段查询）`);
     }
-    if (!sqlLower.includes('deleted')) {
-      violations.push(`SQL2 ${toRel(file)}:${line} @Select 缺少 deleted 条件（R9：逻辑删除查询必带）`);
+    if (!DELETED_WAIVER.test(statement.sql) && !DELETED_PREDICATE.test(statement.sql)) {
+      violations.push(
+        `SQL2 ${toRel(file)}:${line} @Select 缺少 deleted 条件（R9：逻辑删除查询必带）；`
+        + '确实要查已删除请写 /* no-deleted: 原因 */',
+      );
     }
   }
 }
 
-if (javaFiles.length + sqlFiles.length === 0) {
-  console.error(`[check_sql] 根目录下扫描到 0 个 .java/.sql 文件（root=${ROOT}），拒绝当作通过。`);
+// ── SQL1/SQL2：XML mapper 的 <select> 逐块扫描 ───────────────────────────
+// 原来 XML 只查了 `select *`，`deleted` 一条都没查 —— 于是 XML mapper 怎么写都绿。
+let xmlSelectCount = 0;
+for (const file of xmlFiles) {
+  const source = readFileSync(file, 'utf8');
+  for (const block of source.matchAll(/<select\b[^>]*>([\s\S]*?)<\/select>/gi)) {
+    xmlSelectCount += 1;
+    const sql = block[1];
+    const line = lineOf(source, block.index);
+    if (!DELETED_WAIVER.test(sql) && !DELETED_PREDICATE.test(sql)) {
+      violations.push(
+        `SQL2 ${toRel(file)}:${line} <select> 缺少 deleted 条件（R9：逻辑删除查询必带）；`
+        + '确实要查已删除请写 <!-- no-deleted: 原因 -->',
+      );
+    }
+  }
+}
+
+if (javaFiles.length + sqlFiles.length + xmlFiles.length === 0) {
+  console.error(`[check_sql] 根目录下扫描到 0 个 .java/.sql/.xml 文件（root=${ROOT}），拒绝当作通过。`);
   process.exit(2);
 }
 
@@ -139,5 +171,5 @@ if (violations.length) {
 }
 
 console.log(
-  `[check_sql] ✅ SQL 门禁通过：扫描 ${javaFiles.length} 个 .java / ${sqlFiles.length} 个 .sql / ${xmlFiles.length} 个 .xml，无 select *，@Select 均带 deleted（root=${ROOT}）`,
+  `[check_sql] ✅ SQL 门禁通过：扫描 ${javaFiles.length} 个 .java / ${sqlFiles.length} 个 .sql / ${xmlFiles.length} 个 .xml（含 ${xmlSelectCount} 个 <select>），无 select *，@Select 与 XML <select> 均带 deleted（root=${ROOT}）`,
 );
