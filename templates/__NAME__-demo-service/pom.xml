@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>__GROUP__</groupId>
+        <artifactId>__NAME__</artifactId>
+        <version>__VERSION__</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>__NAME__-demo-service</artifactId>
+    <name>__NAME__-demo-service</name>
+    <description>demo 域实现：controller → service → domain/mapper（四层包结构）。</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>__GROUP__</groupId>
+            <artifactId>__NAME__-demo-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>__GROUP__</groupId>
+            <artifactId>__NAME__-framework</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- 持久层：MyBatis-Flex（只在本域实现模块出现） -->
+        <dependency>
+            <groupId>com.mybatis-flex</groupId>
+            <artifactId>mybatis-flex-spring-boot3-starter</artifactId>
+        </dependency>
+    </dependencies>
+</project>

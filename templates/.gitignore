@@ -1,0 +1,32 @@
+# ---- Maven ----
+target/
+!.mvn/wrapper/maven-wrapper.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+*.swp
+
+# ---- OS / 本地环境 ----
+.DS_Store
+Thumbs.db
+*.log
+logs/
+.env
+.env.local
+
+# ---- 本地数据库 / 上传目录 ----
+data/
+uploads/
+*.mv.db
+*.trace.db
+
+# ---- 门禁自证临时目录 ----
+.tmp-gates/

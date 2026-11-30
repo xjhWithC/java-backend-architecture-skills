@@ -1,0 +1,20 @@
+# demo profile（默认）：H2 内存库 + SQL 初始化，不依赖 MySQL / Redis / Docker。
+# 应用启动即建表 + 写入种子数据；进程退出即销毁（重启即重置）。
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:__NAME__;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/demo/schema.sql
+      data-locations: classpath:db/demo/data.sql
+  flyway:
+    # demo 的建表走 spring.sql.init（H2 语法），Flyway 只在 local/生产开启
+    enabled: false
+  h2:
+    console:
+      enabled: false

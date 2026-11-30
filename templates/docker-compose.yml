@@ -1,0 +1,42 @@
+# 可选依赖服务（demo profile 不需要它，local profile 才用 MySQL）。
+#   启动 MySQL：            docker compose up -d
+#   同时启动 Redis（可选）：docker compose --profile redis up -d
+# 停止 / 清库：             docker compose down  /  docker compose down -v
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: __NAME__-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: __NAME__
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - __NAME__-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Redis 默认不引依赖；需要缓存/分布式锁时再启用（接入步骤见 DEPENDENCIES.md）
+  redis:
+    image: redis:7-alpine
+    container_name: __NAME__-redis
+    restart: unless-stopped
+    profiles: ["redis"]
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - __NAME__-redis-data:/data
+
+volumes:
+  __NAME__-mysql-data:
+  __NAME__-redis-data:

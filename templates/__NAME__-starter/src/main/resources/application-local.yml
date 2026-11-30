@@ -1,0 +1,30 @@
+# local profile：MySQL 8 + Flyway。先 docker compose up -d（或自备 MySQL），再设环境变量启动。
+# 环境变量见 .env.example。生产同样走这一套，只是连接信息来自配置中心/K8s Secret。
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/${DB_NAME:__NAME__}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      pool-name: __NAME__-hikari
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
+# Redis 默认不引依赖；接入 spring-boot-starter-data-redis 后这里保持 false 可避免
+# MySQL 环境没 Redis 时健康检查误报 DOWN（接入方式见 DEPENDENCIES.md）
+management:
+  health:
+    redis:
+      enabled: false

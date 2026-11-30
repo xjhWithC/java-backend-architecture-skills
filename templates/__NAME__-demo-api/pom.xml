@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>__GROUP__</groupId>
+        <artifactId>__NAME__</artifactId>
+        <version>__VERSION__</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>__NAME__-demo-api</artifactId>
+    <name>__NAME__-demo-api</name>
+    <description>demo 域契约：DTO / VO / 错误码。只依赖 common，不依赖实现。</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>__GROUP__</groupId>
+            <artifactId>__NAME__-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

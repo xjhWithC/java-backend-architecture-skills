@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>__GROUP__</groupId>
+        <artifactId>__NAME__</artifactId>
+        <version>__VERSION__</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>__NAME__-common</artifactId>
+    <name>__NAME__-common</name>
+    <description>纯契约层：统一返回体、分页、错误码、业务异常。不依赖 Spring。</description>
+
+    <dependencies>
+        <!-- 只有 Bean Validation 规范（校验注解），没有 Spring 依赖 -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>
